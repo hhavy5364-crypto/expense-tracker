@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Expense Tracker</title>
+<style>
+  :root{
+    --navy:#0f2942;
+    --navy-light:#1e3a5f;
+    --teal:#0d9488;
+    --teal-light:#14b8a6;
+    --bg:#f4f7f9;
+    --card:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --danger:#dc2626;
+    --border:#e5e7eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+  }
+  header{
+    background:linear-gradient(120deg,var(--navy) 0%,var(--navy-light) 100%);
+    color:#fff;
+    padding:22px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  header h1{font-size:1.4rem;font-weight:600;letter-spacing:.3px;}
+  header .tag{font-size:.8rem;color:var(--teal-light);font-weight:500;}
+  .container{max-width:1080px;margin:0 auto;padding:28px 20px 60px;}
+  .grid{display:grid;grid-template-columns:1.1fr 1.6fr;gap:24px;}
+  @media(max-width:850px){.grid{grid-template-columns:1fr;}}
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:22px;
+    box-shadow:0 1px 3px rgba(15,41,66,.08),0 1px 2px rgba(15,41,66,.06);
+    border:1px solid var(--border);
+  }
+  .card h2{
+    font-size:1.02rem;
+    color:var(--navy);
+    margin-bottom:16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);}
+  label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px;}
+  input,select{
+    width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;
+    font-size:.92rem;background:#fbfcfd;transition:.15s;
+  }
+  input:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12);}
+  .btn{
+    margin-top:18px;width:100%;padding:11px;border:none;border-radius:8px;
+    background:var(--teal);color:#fff;font-weight:600;font-size:.92rem;cursor:pointer;transition:.15s;
+  }
+  .btn:hover{background:var(--teal-light);}
+  .btn.secondary{background:transparent;color:var(--muted);border:1px solid var(--border);margin-top:8px;}
+  .btn.secondary:hover{background:#f3f4f6;}
+  .summary-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed var(--border);font-size:.9rem;}
+  .summary-row:last-child{border-bottom:none;}
+  .summary-row .amt{font-weight:700;color:var(--navy);}
+  .total-box{
+    background:linear-gradient(120deg,var(--teal) 0%,var(--navy) 140%);
+    color:#fff;border-radius:12px;padding:18px;margin-bottom:16px;text-align:center;
+  }
+  .total-box .label{font-size:.75rem;opacity:.85;text-transform:uppercase;letter-spacing:.5px;}
+  .total-box .value{font-size:1.9rem;font-weight:700;margin-top:4px;}
+  table{width:100%;border-collapse:collapse;font-size:.87rem;}
+  th{
+    text-align:left;padding:9px 8px;color:var(--muted);font-size:.72rem;
+    text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid var(--border);
+  }
+  td{padding:11px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:hover td{background:#f8fafb;}
+  .badge{
+    display:inline-block;padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:600;
+    background:rgba(13,148,136,.12);color:var(--teal);
+  }
+  .row-actions button{
+    border:none;background:none;cursor:pointer;font-size:.85rem;padding:4px 7px;border-radius:6px;
+  }
+  .row-actions .edit{color:var(--navy);}
+  .row-actions .edit:hover{background:rgba(15,41,66,.08);}
+  .row-actions .del{color:var(--danger);}
+  .row-actions .del:hover{background:rgba(220,38,38,.08);}
+  .empty{text-align:center;color:var(--muted);padding:30px 0;font-size:.88rem;}
+  .chart-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:8px;}
+  canvas{max-width:150px;}
+  .legend{flex:1;min-width:140px;}
+  .legend-item{display:flex;align-items:center;gap:8px;font-size:.82rem;margin:6px 0;}
+  .swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+  .budget-warning{
+    margin-top:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;
+    padding:8px 10px;border-radius:8px;font-size:.8rem;
+  }
+  .field-row{display:flex;gap:10px;}
+  .field-row > div{flex:1;}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;padding:20px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💰 Personal Expense Tracker</h1>
+  <span class="tag">CSI106 Practical Exam</span>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT COLUMN -->
+    <div>
+      <div class="card" id="formCard">
+        <h2><span class="dot"></span><span id="formTitle">Add Expense</span></h2>
+        <form id="expenseForm">
+          <input type="hidden" id="expenseId">
+          <label for="amount">Amount (VND)</label>
+          <input type="number" id="amount" min="0" step="1000" placeholder="e.g. 50000" required>
+
+          <label for="category">Category</label>
+          <select id="category" required>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Bills">Bills</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <div class="field-row">
+            <div>
+              <label for="date">Date</label>
+              <input type="date" id="date" required>
+            </div>
+          </div>
+
+          <label for="note">Note</label>
+          <input type="text" id="note" placeholder="Short note (optional)">
+
+          <button type="submit" class="btn" id="submitBtn">Add Expense</button>
+          <button type="button" class="btn secondary" id="cancelEdit" style="display:none;">Cancel Edit</button>
+        </form>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h2><span class="dot"></span>Budget Limit (Bonus)</h2>
+        <label for="budgetInput">Monthly budget (VND)</label>
+        <input type="number" id="budgetInput" placeholder="e.g. 3000000" min="0" step="10000">
+        <button class="btn" id="saveBudgetBtn" style="margin-top:10px;">Save Budget</button>
+        <div id="budgetWarning"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div>
+      <div class="total-box">
+        <div class="label">Total Spending</div>
+        <div class="value" id="totalSpending">0 ₫</div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>Summary by Category</h2>
+        <div class="chart-wrap">
+          <canvas id="pieChart" width="150" height="150"></canvas>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h2><span class="dot"></span>All Expenses</h2>
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th></th></tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty" style="display:none;">No expenses yet. Add your first expense!</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>Personal Expense Tracker — built for CSI106 Software Engineering Project</footer>
+
+<script>
+/* ---------- Data Layer (localStorage) ---------- */
+const STORAGE_KEY = "expenses_v1";
+const BUDGET_KEY = "budget_v1";
+
+function loadExpenses(){
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+}
+function saveExpenses(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+function loadBudget(){
+  return Number(localStorage.getItem(BUDGET_KEY) || 0);
+}
+function saveBudget(v){
+  localStorage.setItem(BUDGET_KEY, String(v));
+}
+
+let expenses = loadExpenses();
+
+/* ---------- DOM refs ---------- */
+const form = document.getElementById("expenseForm");
+const amountEl = document.getElementById("amount");
+const categoryEl = document.getElementById("category");
+const dateEl = document.getElementById("date");
+const noteEl = document.getElementById("note");
+const idEl = document.getElementById("expenseId");
+const submitBtn = document.getElementById("submitBtn");
+const cancelEditBtn = document.getElementById("cancelEdit");
+const formTitle = document.getElementById("formTitle");
+const tbody = document.getElementById("expenseTableBody");
+const emptyState = document.getElementById("emptyState");
+const totalSpendingEl = document.getElementById("totalSpending");
+const legendEl = document.getElementById("legend");
+const budgetInput = document.getElementById("budgetInput");
+const budgetWarning = document.getElementById("budgetWarning");
+
+dateEl.valueAsDate = new Date();
+budgetInput.value = loadBudget() || "";
+
+/* ---------- Helpers ---------- */
+function fmt(n){
+  return Number(n).toLocaleString("vi-VN") + " ₫";
+}
+function uid(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+const CAT_COLORS = {
+  Food:"#0d9488", Transport:"#1e3a5f", Bills:"#dc2626",
+  Shopping:"#eab308", Education:"#2563eb", Entertainment:"#a855f7", Other:"#6b7280"
+};
+
+/* ---------- Render ---------- */
+function render(){
+  // table
+  tbody.innerHTML = "";
+  const sorted = [...expenses].sort((a,b)=> new Date(b.date) - new Date(a.date));
+  if(sorted.length === 0){
+    emptyState.style.display = "block";
+  } else {
+    emptyState.style.display = "none";
+    sorted.forEach(exp => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${exp.date}</td>
+        <td><span class="badge" style="background:${CAT_COLORS[exp.category]}22;color:${CAT_COLORS[exp.category]}">${exp.category}</span></td>
+        <td>${exp.note ? exp.note : "<span style='color:#9ca3af'>—</span>"}</td>
+        <td><strong>${fmt(exp.amount)}</strong></td>
+        <td class="row-actions">
+          <button class="edit" data-id="${exp.id}" title="Edit">✏️</button>
+          <button class="del" data-id="${exp.id}" title="Delete">🗑️</button>
+        </td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // total
+  const total = expenses.reduce((s,e)=> s + Number(e.amount), 0);
+  totalSpendingEl.textContent = fmt(total);
+
+  // by category
+  const byCat = {};
+  expenses.forEach(e => { byCat[e.category] = (byCat[e.category]||0) + Number(e.amount); });
+
+  drawPieChart(byCat, total);
+  renderLegend(byCat, total);
+  checkBudget(total);
+}
+
+function renderLegend(byCat, total){
+  legendEl.innerHTML = "";
+  const cats = Object.keys(byCat);
+  if(cats.length === 0){
+    legendEl.innerHTML = "<div class='empty' style='padding:6px 0'>No data yet</div>";
+    return;
+  }
+  cats.sort((a,b)=> byCat[b]-byCat[a]).forEach(cat=>{
+    const pct = total > 0 ? ((byCat[cat]/total)*100).toFixed(1) : 0;
+    const div = document.createElement("div");
+    div.className = "legend-item";
+    div.innerHTML = `<span class="swatch" style="background:${CAT_COLORS[cat]}"></span>
+      <span style="flex:1">${cat}</span>
+      <strong>${fmt(byCat[cat])}</strong>
+      <span style="color:#9ca3af">(${pct}%)</span>`;
+    legendEl.appendChild(div);
+  });
+}
+
+function drawPieChart(byCat, total){
+  const canvas = document.getElementById("pieChart");
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const cx = canvas.width/2, cy = canvas.height/2, r = 65;
+  if(total <= 0){
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle = "#e5e7eb";
+    ctx.fill();
+    return;
+  }
+  let start = -Math.PI/2;
+  Object.keys(byCat).forEach(cat=>{
+    const slice = (byCat[cat]/total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+slice);
+    ctx.closePath();
+    ctx.fillStyle = CAT_COLORS[cat] || "#999";
+    ctx.fill();
+    start += slice;
+  });
+  // donut hole
+  ctx.beginPath();
+  ctx.arc(cx,cy,r*0.55,0,Math.PI*2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+}
+
+function checkBudget(total){
+  const budget = loadBudget();
+  if(budget > 0 && total > budget){
+    budgetWarning.innerHTML = `<div class="budget-warning">⚠️ You have exceeded your monthly budget of ${fmt(budget)} by ${fmt(total-budget)}.</div>`;
+  } else if (budget > 0){
+    budgetWarning.innerHTML = `<div class="budget-warning" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d;">✅ Within budget: ${fmt(total)} / ${fmt(budget)}</div>`;
+  } else {
+    budgetWarning.innerHTML = "";
+  }
+}
+
+/* ---------- CRUD ---------- */
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  const data = {
+    id: idEl.value || uid(),
+    amount: Number(amountEl.value),
+    category: categoryEl.value,
+    date: dateEl.value,
+    note: noteEl.value.trim()
+  };
+  if(idEl.value){
+    expenses = expenses.map(x => x.id === idEl.value ? data : x);
+  } else {
+    expenses.push(data);
+  }
+  saveExpenses(expenses);
+  resetForm();
+  render();
+});
+
+tbody.addEventListener("click", e=>{
+  const editBtn = e.target.closest(".edit");
+  const delBtn = e.target.closest(".del");
+  if(editBtn){
+    const exp = expenses.find(x=>x.id === editBtn.dataset.id);
+    if(!exp) return;
+    idEl.value = exp.id;
+    amountEl.value = exp.amount;
+    categoryEl.value = exp.category;
+    dateEl.value = exp.date;
+    noteEl.value = exp.note;
+    formTitle.textContent = "Edit Expense";
+    submitBtn.textContent = "Save Changes";
+    cancelEditBtn.style.display = "block";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  if(delBtn){
+    if(confirm("Delete this expense?")){
+      expenses = expenses.filter(x => x.id !== delBtn.dataset.id);
+      saveExpenses(expenses);
+      render();
+    }
+  }
+});
+
+cancelEditBtn.addEventListener("click", resetForm);
+
+function resetForm(){
+  form.reset();
+  idEl.value = "";
+  dateEl.valueAsDate = new Date();
+  formTitle.textContent = "Add Expense";
+  submitBtn.textContent = "Add Expense";
+  cancelEditBtn.style.display = "none";
+}
+
+document.getElementById("saveBudgetBtn").addEventListener("click", ()=>{
+  saveBudget(Number(budgetInput.value) || 0);
+  render();
+});
+
+/* ---------- Init ---------- */
+render();
+</script>
+</body>
+</html>
